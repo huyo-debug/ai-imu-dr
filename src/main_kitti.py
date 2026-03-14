@@ -8,7 +8,7 @@ import datetime
 import pickle
 import torch
 import matplotlib.pyplot as plt
-from termcolor import cprint
+# from termcolor import cprint
 from navpy import lla2ned
 from collections import OrderedDict
 from dataset import BaseDataset
@@ -170,7 +170,7 @@ class KITTIDataset(BaseDataset):
 
                 print("\n Sequence name : " + date_dir2)
                 if len(oxts) < KITTIDataset.min_seq_dim:  #  sequence shorter than 30 s are rejected
-                    cprint("Dataset is too short ({:.2f} s)".format(len(oxts) / 100), 'yellow')
+                    print("Dataset is too short ({:.2f} s)".format(len(oxts) / 100))
                     continue
                 lat_oxts = np.zeros(len(oxts))
                 lon_oxts = np.zeros(len(oxts))
@@ -227,7 +227,7 @@ class KITTIDataset(BaseDataset):
                 t = np.array(t) - t[0]
                 # some data can have gps out
                 if np.max(t[:-1] - t[1:]) > 0.1:
-                    cprint(date_dir2 + " has time problem", 'yellow')
+                    print(date_dir2 + " has time problem")
                 ang_gt = np.zeros((roll_gt.shape[0], 3))
                 ang_gt[:, 0] = roll_gt
                 ang_gt[:, 1] = pitch_gt

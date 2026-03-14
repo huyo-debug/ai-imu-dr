@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import os
 import time
-from termcolor import cprint
+# from termcolor import cprint
 from utils_numpy_filter import NUMPYIEKF
 from utils import prepare_data
 
@@ -460,10 +460,19 @@ class TORCHIEKF(torch.nn.Module, NUMPYIEKF):
         path_iekf = os.path.join(args.path_temp, "iekfnets.p")
         if os.path.isfile(path_iekf):
             mondict = torch.load(path_iekf)
-            self.load_state_dict(mondict)
-            cprint("IEKF nets loaded", 'green')
+            # Filter state_dict to only include keys that exist in the current model
+            model_state_dict = self.state_dict()
+            filtered_mondict = {k: v for k, v in mondict.items() if k in model_state_dict and v.shape == model_state_dict[k].shape}
+            missing_keys = [k for k in model_state_dict.keys() if k not in filtered_mondict]
+            unexpected_keys = [k for k in mondict.keys() if k not in model_state_dict]
+            if missing_keys:
+                print(f"Missing keys in checkpoint: {missing_keys}")
+            if unexpected_keys:
+                print(f"Unexpected keys in checkpoint: {unexpected_keys}")
+            self.load_state_dict(filtered_mondict, strict=False)
+            print("IEKF nets loaded (filtered)")
         else:
-            cprint("IEKF nets NOT loaded", 'yellow')
+            print("IEKF nets NOT loaded")
         self.get_normalize_u(dataset)
 
 
